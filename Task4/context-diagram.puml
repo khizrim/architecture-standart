@@ -1,0 +1,30 @@
+@startuml context-diagram
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
+
+Person(customer, "Клиент", "Звонит, уточняет ставки")
+Person(operator_bank, "Оператор кол-центра (банк)")
+Person(operator_partner, "Оператор партнёрского кол-центра")
+Person(backoffice, "Бэк-офис депозитов", "Ведёт и обновляет ставки")
+
+System(abs, "АБС", "Модуль ставок — источник данных")
+System(api_rates, "Сервис ставок (API)", "Внутренний сервис/адаптер к АБС")
+System(bank_cc, "Система кол-центра банка", "Рабочее место оператора")
+System(partner_cc, "Система партнёрского кол-центра", "Внешняя система партнёра")
+System_Ext(sftp, "SFTP-канал передачи файлов", "CSV + шифрование AES-256")
+System_Ext(mon, "Мониторинг/алерты", "Zabbix/Prometheus")
+
+Rel(backoffice, abs, "Обновляет ставки", "PL/SQL/Delphi")
+Rel(api_rates, abs, "Читает ставки / кэш ≤ 1 мин")
+Rel(bank_cc, api_rates, "GET /rates (актуальные ставки)", "TLS 1.2+")
+Rel(operator_bank, bank_cc, "Консультирует клиента по ставкам")
+Rel(customer, operator_bank, "Звонок")
+
+Rel(abs, sftp, "Экспорт ставок в CSV (каждые ≤ 30 мин)")
+Rel(sftp, partner_cc, "Передача файла", "SFTP + AES-256")
+Rel(operator_partner, partner_cc, "Консультирует по загруженным ставкам")
+Rel(customer, operator_partner, "Звонок")
+
+Rel(api_rates, mon, "Метрики, ошибки")
+Rel(sftp, mon, "Статус выгрузок/доставки")
+
+@enduml

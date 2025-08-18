@@ -1,0 +1,34 @@
+@startuml container-diagram
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+
+Person(customer, "Клиент")
+
+System(website, "Сайт", "Витрина + форма заявки", "Новые клиенты оставляют ФИО и телефон")
+System(callcenter, "Система кол-центра", "Приложение операторов", "Обработка заявок с сайта, консультации по ставкам")
+
+System_Boundary(ibank, "Интернет-банк") {
+  Container(ui, "UI (Web/Mobile)", "SPA / Mobile App", "Экраны депозитов, ввод суммы, подтверждение")
+  Container(bff, "Backend for Frontend", "Spring Boot / .NET", "Агрегация, оркестрация запросов UI")
+  Container(deposit, "Deposit Service", "Java/.NET", "Логика заявок на депозиты и персонализированные ставки")
+  Container(auth, "Auth Service", "SSO / OAuth2", "Аутентификация/авторизация пользователей")
+}
+
+System_Boundary(abs, "АБС") {
+  Container(abs_int, "ABS Adapter", "REST/SOAP Adapter", "Интеграционный слой, защита АБС от нагрузки")
+  Container(abs_core, "Core ABS", "Oracle / MS SQL", "Учёт депозитов и согласование ставок")
+}
+
+System_Ext(sms, "SMS-шлюз", "Провайдер SMS", "Коды подтверждения и уведомления клиентам")
+
+Rel(website, callcenter, "Передача заявок (ФИО, телефон)", "TLS 1.2+")
+Rel(customer, ui, "Работа с депозитами (просмотр/заявка)")
+Rel(ui, bff, "REST/HTTPS", "TLS 1.2+")
+Rel(bff, deposit, "Вызовы доменной логики депозитов", "in-proc/REST")
+Rel(bff, auth, "Проверка токена/сессии", "TLS 1.2+")
+Rel(deposit, abs_int, "Создание/проверка заявки, ставки", "REST/SOAP over TLS 1.2+")
+Rel(abs_int, abs_core, "Бизнес-операции по депозитам", "JDBC/PLSQL")
+Rel(abs_core, sms, "Отправка SMS-кодов и уведомлений", "Provider API (TLS 1.2+)")
+Rel(sms, customer, "Доставка SMS")
+Rel(callcenter, abs_int, "Запрос актуальных ставок / статуса заявки", "REST over TLS 1.2+")
+
+@enduml

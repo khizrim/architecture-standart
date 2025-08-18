@@ -1,0 +1,25 @@
+@startuml context-diagram
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
+
+Person(customer, "Клиент", "Новый или существующий клиент банка")
+Person(operator, "Оператор кол-центра")
+Person(front, "Сотрудник фронт-офиса")
+Person(back, "Сотрудник бэк-офиса")
+
+System(website, "Сайт", "Витрина депозитов, форма заявки")
+System(mobilebank, "Интернет-банк", "Онлайн-банкинг для существующих клиентов")
+System(callcenter, "Система кол-центра", "Обработка заявок, звонки клиентам")
+System(abs, "АБС", "Автоматизированная банковская система: депозиты, кредиты, ставки")
+System_Ext(sms, "SMS-шлюз", "Отправка SMS-кодов и уведомлений")
+
+Rel(customer, website, "Оставляет заявку (ФИО, телефон)")
+Rel(customer, mobilebank, "Оформляет депозит (счёт, сумма, SMS-код)")
+Rel(website, callcenter, "Передача заявок")
+Rel(operator, callcenter, "Работа с заявками сайта")
+Rel(callcenter, abs, "Передача заявок")
+Rel(front, abs, "Оформление депозитов/идентификация")
+Rel(back, abs, "Согласование ставок, открытие депозита")
+Rel(abs, sms, "Отправка SMS-кодов и уведомлений")
+Rel(sms, customer, "Доставка SMS")
+
+@enduml

@@ -1,0 +1,33 @@
+@startuml container-diagram
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+
+Person(customer, "Клиент")
+
+System_Boundary(ibank, "Интернет-банк") {
+  Container(ui, "UI (Web/Mobile)", "React / Mobile App", "Интерфейс клиента")
+  Container(bff, "Backend for Frontend", "Spring Boot / .NET", "Агрегация запросов")
+  Container(deposit, "Deposit Service", "Java/.NET", "Заявки на депозиты, персонализированные ставки")
+  Container(auth, "Auth Service", "Java/.NET", "Аутентификация и авторизация")
+}
+
+System_Boundary(abs, "АБС") {
+  Container(abs_core, "Core ABS", "Oracle/MS SQL", "Учёт депозитов и кредитов")
+  Container(abs_integration, "Integration Layer", "SOAP/REST", "Адаптер для внешних систем")
+}
+
+System(website, "Сайт", "Витрина депозитов + форма заявки")
+System(callcenter, "Система кол-центра", "Заявки с сайта, звонки клиентам")
+System_Ext(sms, "SMS-шлюз", "Отправка SMS-кодов и уведомлений")
+
+Rel(customer, ui, "Видит ставки, подаёт заявку")
+Rel(ui, bff, "Запросы/ответы")
+Rel(bff, deposit, "Запросы по депозитам")
+Rel(bff, auth, "Проверка авторизации")
+Rel(deposit, abs_integration, "Заявки на депозиты")
+Rel(abs_integration, abs_core, "Транзакции, ставки")
+Rel(abs_core, sms, "Отправка SMS уведомлений")
+Rel(sms, customer, "Получает SMS")
+Rel(website, callcenter, "Передача заявок")
+Rel(callcenter, abs_integration, "Регистрация заявок")
+
+@enduml
